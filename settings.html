@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My signature</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="signature.js"></script>
+  <style>
+    body { font: 14px "Segoe UI", Arial, sans-serif; color: #09202E; background: #fff; margin: 16px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    label { display: block; margin: 14px 0 4px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; border: 1px solid #6b7780; border-radius: 4px; }
+    button { margin-top: 18px; padding: 9px 16px; font: inherit; font-weight: 600; color: #fff; background: #09202E; border: 0; border-radius: 4px; cursor: pointer; }
+    button:disabled { opacity: .5; }
+  </style>
+</head>
+<body>
+  <h1>My signature</h1>
+  <p>Fill this in once. It is used for all your emails.</p>
+  <form id="form">
+    <label for="firstName">First name</label>
+    <input id="firstName" maxlength="60" required>
+    <label for="lastName">Surname</label>
+    <input id="lastName" maxlength="60" required>
+    <label for="title">Job title</label>
+    <input id="title" maxlength="100" required>
+    <button id="save" disabled>Save and apply</button>
+  </form>
+  <p id="status" role="status"></p>
+
+  <script>
+    const field = (id) => document.getElementById(id);
+    const show = (message) => { field("status").textContent = message; };
+
+    Office.onReady(() => {
+      if (!Office.context.mailbox) {
+        show("Open this from an email in Outlook.");
+        return;
+      }
+      const current = getPerson();
+      ["firstName", "lastName", "title"].forEach((id) => { field(id).value = current[id]; });
+      field("save").disabled = false;
+
+      field("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const settings = Office.context.roamingSettings;
+        settings.set("person", {
+          firstName: field("firstName").value.trim(),
+          lastName: field("lastName").value.trim(),
+          title: field("title").value.trim()
+        });
+        settings.saveAsync((saved) => {
+          if (saved.status !== "succeeded") {
+            show("Could not save: " + saved.error.message);
+            return;
+          }
+          insertSignature(getPerson(), (inserted) => {
+            show(inserted.status === "succeeded"
+              ? "Saved and added to this email."
+              : "Saved, but not added to this email: " + inserted.error.message);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>
