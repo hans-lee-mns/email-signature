@@ -3,29 +3,47 @@
 // and avoid async/await.
 
 // ---------- The design: edit this to change everyone's signature ----------
-const ASSETS = "https://cdn.jsdelivr.net/gh/mnsltd/mns-public@develop";
+const IMAGES = "https://hans-lee-mns.github.io/email-signature/images";
 
+// Tables and exact image sizes, because classic Outlook ignores float, div heights and % widths.
 const TEMPLATE = `
-<img src="${ASSETS}/email/Gradient%20blue.png" style="max-width:648px" alt="">
-<table width="675" border="0" cellspacing="0" cellpadding="0" style="width:506pt;background:white;font-family:Montserrat,Arial,sans-serif">
+<table width="675" border="0" cellspacing="0" cellpadding="0" style="width:675px;background-color:#ffffff;color:#000000;font-family:Montserrat,Arial,sans-serif">
  <tr>
-  <td width="338" valign="top" style="padding:15pt 0">
-   <p style="margin:0;font-size:21pt;color:#09202E">{{firstName}}</p>
-   <p style="margin:0;font-size:27pt;color:#09202E"><b>{{lastName}}</b></p>
-   <p style="margin:11pt 0 26pt 0;font-size:12pt;color:#22D081"><b>{{title}}</b></p>
-   <img src="${ASSETS}/email/Gradient%20green.png" style="width:100%" alt="">
+  <td colspan="2"><img src="${IMAGES}/gradient-blue.png" width="675" height="11" border="0" alt="" style="display:block"></td>
+ </tr>
+ <tr>
+  <td width="338" valign="top" style="width:338px;padding:20px 0">
+   <p style="margin:0;font-size:28px;font-weight:400;color:#09202e">{{firstName}}</p>
+   <p style="margin:0;font-size:36px;font-weight:700;color:#09202e">{{lastName}}</p>
+   <p style="margin:15px 0 35px 0;font-size:16px;font-weight:600;color:#22d081">{{title}}</p>
+   <img src="${IMAGES}/gradient-green.png" width="338" height="27" border="0" alt="" style="display:block">
   </td>
-  <td width="338" valign="top" align="right" style="padding:15pt 0;font-size:10.5pt;color:black">
-   <p style="margin:0;font-size:12pt"><b>Mauritius Network Services Ltd</b></p>
-   <p style="margin:0">Silicon Avenue, Cybercity,<br>Ebene 72201, Mauritius<br>t. (230) 401 6800<br>
-   <a href="mailto:{{email}}" style="color:#3838FE"><span style="color:#3838FE">{{email}}</span></a><br>
-   <a href="https://mns.mu/" style="color:#3838FE"><span style="color:#3838FE">mns.mu</span></a></p>
-   <p style="margin:7.5pt 0 0 0"><a href="https://mns.mu/"><img src="${ASSETS}/logo.png" width="130" border="0" alt="MNS"></a>&nbsp;&nbsp;<img src="${ASSETS}/email/iso.png" width="60" border="0" alt="BSI"></p>
+  <td width="337" valign="top" align="right" style="width:337px;padding:20px 0;text-align:right">
+   <p style="margin:0;font-size:16px;font-weight:700">Mauritius Network Services Ltd</p>
+   <p style="margin:5px 0;font-size:14px;line-height:1.5">
+    Silicon Avenue, Cybercity,<br>
+    Ebene 72201, Mauritius<br>
+    t. (230) 401 6800<br>
+    <a href="mailto:{{email}}" style="color:#3838FE;text-decoration:underline"><span style="color:#3838FE">{{email}}</span></a><br>
+    <a href="https://mns.mu" target="_blank" style="color:#3838FE;text-decoration:underline"><span style="color:#3838FE">mns.mu</span></a>
+   </p>
+   <div align="right">
+    <table border="0" cellspacing="0" cellpadding="0">
+     <tr>
+      <td style="padding:10px 10px 0 0"><a href="https://mns.mu/" target="_blank"><img src="${IMAGES}/logo.png" width="130" height="34" border="0" alt="MNS Logo"></a></td>
+      <td style="padding:10px 0 0 0"><img src="${IMAGES}/iso.png" width="60" height="30" border="0" alt="BSI Logo"></td>
+     </tr>
+    </table>
+   </div>
   </td>
  </tr>
-</table>
-<a href="https://mns.mu/banner/"><img src="${ASSETS}/email/banner.gif" border="0" alt="MNS banner"></a>
-<p style="font-size:8.5pt;font-family:Montserrat,Arial,sans-serif;color:#888888">The information in this message and any attachment is privileged, confidential and protected by legal rules and laws. If you are not the intended recipient, please do not copy, use or disclose the information to others. Please notify the sender by replying to this message, and then delete it from your system. E-mail transmission cannot be guaranteed to be secure, error and virus free. The sender therefore accepts no liability for any errors or omissions in the contents of this message, which arise as a result of e-mail transmission.</p>`;
+ <tr>
+  <td colspan="2"><a href="https://mns.mu/banner/" target="_blank" style="text-decoration:none"><img src="${IMAGES}/banner.gif" width="675" height="169" border="0" alt="MNS banner" style="display:block;border:0"></a></td>
+ </tr>
+ <tr>
+  <td colspan="2" style="padding:11px 0 20px 0"><p style="margin:0;font-size:11px;color:#888888">The information in this message and any attachment is privileged, confidential and protected by legal rules and laws. If you are not the intended recipient, please do not copy, use or disclose the information to others. Please notify the sender by replying to this message, and then delete it from your system. E-mail transmission cannot be guaranteed to be secure, error and virus free. The sender therefore accepts no liability for any errors or omissions in the contents of this message, which arise as a result of e-mail transmission.</p></td>
+ </tr>
+</table>`;
 
 const TEXT_TEMPLATE = `{{firstName}} {{lastName}}
 {{title}}
