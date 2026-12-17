@@ -1,4 +1,4 @@
-/* global Office */
+/* global Office, refreshPerson */
 // Classic Outlook runs this file on its own: no page, no imports, so keep everything here
 // and avoid async/await.
 
@@ -55,16 +55,16 @@ t. (230) 401 6800
 mns.mu`;
 
 // ---------- The signed-in person ----------
-// Uses what they saved under "My signature", otherwise their Outlook display name.
+// Uses the details last read from Microsoft 365, otherwise their Outlook display name.
 function getPerson() {
   const profile = Office.context.mailbox.userProfile;
-  const saved = Office.context.roamingSettings.get("person");
+  const saved = Office.context.roamingSettings.get("microsoft365") || {};
+  const hasName = saved.firstName || saved.lastName;
   const words = (profile.displayName || "").trim().split(/\s+/);
-  const person = saved || { firstName: words[0], lastName: words.slice(1).join(" "), title: "" };
   return {
-    firstName: person.firstName,
-    lastName: person.lastName.toUpperCase(),
-    title: person.title,
+    firstName: hasName ? saved.firstName : words[0],
+    lastName: (hasName ? saved.lastName : words.slice(1).join(" ")).toUpperCase(),
+    title: saved.title || "",
     email: profile.emailAddress
   };
 }
@@ -93,13 +93,42 @@ function insertSignature(person, done) {
   });
 }
 
-function onNewMessageCompose(event) {
-  try {
-    insertSignature(getPerson(), () => event.completed());
-  } catch (error) {
-    // Never hold up the user's email because of the signature.
-    event.completed();
+// Checks Microsoft 365 after the signature is in, and inserts it again if the details changed.
+function updateFromMicrosoft365(done) {
+  // Classic Outlook runs this file alone, so it keeps the saved details.
+  if (typeof refreshPerson === "undefined") {
+    done();
+    return;
   }
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 15000));
+  Promise.race([refreshPerson(false), timeout])
+    .then((changed) => changed && new Promise((resolve) => insertSignature(getPerson(), resolve)))
+    .catch((error) => console.warn("MNS Signature: Microsoft 365 details not read:", error.message))
+    .then(done);
+}
+
+// Turns off the person's own Outlook signature. If that fails, ours is still added.
+function turnOffOwnSignature(done) {
+  const item = Office.context.mailbox.item;
+  item.isClientSignatureEnabledAsync((enabled) => {
+    if (!enabled.value) {
+      done();
+      return;
+    }
+    item.disableClientSignatureAsync(() => done());
+  });
+}
+
+function onNewMessageCompose(event) {
+  // Off first, so that turning theirs off can't remove ours.
+  turnOffOwnSignature(() => {
+    try {
+      insertSignature(getPerson(), () => updateFromMicrosoft365(() => event.completed()));
+    } catch (error) {
+      // Never hold up the user's email because of the signature.
+      event.completed();
+    }
+  });
 }
 
 Office.actions.associate("onNewMessageCompose", onNewMessageCompose);
