@@ -38,7 +38,7 @@ const TEMPLATE = `
   </td>
  </tr>
  <tr>
-  <td colspan="2"><a href="https://mns.mu/banner/" target="_blank" style="text-decoration:none"><img src="${IMAGES}/banner-olivier-test.gif" width="675" height="169" border="0" alt="MNS banner" style="display:block;border:0"></a></td>
+  <td colspan="2"><a href="https://mns.mu/banner/" target="_blank" style="text-decoration:none"><img src="${IMAGES}/banner-job-title-test.gif" width="675" height="169" border="0" alt="MNS banner" style="display:block;border:0"></a></td>
  </tr>
  <tr>
   <td colspan="2" style="padding:11px 0 20px 0"><p style="margin:0;font-size:11px;color:#888888">The information in this message and any attachment is privileged, confidential and protected by legal rules and laws. If you are not the intended recipient, please do not copy, use or disclose the information to others. Please notify the sender by replying to this message, and then delete it from your system. E-mail transmission cannot be guaranteed to be secure, error and virus free. The sender therefore accepts no liability for any errors or omissions in the contents of this message, which arise as a result of e-mail transmission.</p></td>
